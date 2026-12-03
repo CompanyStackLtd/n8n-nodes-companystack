@@ -34,7 +34,7 @@ export class CompanyStack implements INodeType {
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        'X-CompanyStack-Client': 'n8n-nodes-companystack/1.1.3',
+        'X-CompanyStack-Client': 'n8n-nodes-companystack/1.2.0',
       },
     },
     properties: [
@@ -55,7 +55,7 @@ export class CompanyStack implements INodeType {
         default: 'company',
       },
 
-      // ── Company operations (9, alphabetized) ──────────────────────────
+      // ── Company operations (10, alphabetized) ─────────────────────────
       {
         displayName: 'Operation',
         name: 'operation',
@@ -63,6 +63,13 @@ export class CompanyStack implements INodeType {
         noDataExpression: true,
         displayOptions: { show: { resource: ['company'] } },
         options: [
+          {
+            name: 'Autocomplete',
+            value: 'autocomplete',
+            action: 'Autocomplete company names',
+            description: 'Fast fuzzy autocomplete across 5M+ UK companies when you only have a partial name',
+            routing: { request: { method: 'GET', url: '/company/autocomplete' } },
+          },
           {
             name: 'Bulk Lookup',
             value: 'bulkLookup',
@@ -152,7 +159,7 @@ export class CompanyStack implements INodeType {
             routing: { request: { method: 'GET', url: '/company/search' } },
           },
         ],
-        default: 'getProfile',
+        default: 'resolve',
       },
 
       // ── Enrichment operations (3, alphabetized) ───────────────────────
@@ -475,6 +482,15 @@ export class CompanyStack implements INodeType {
         displayOptions: { show: { resource: ['company'], operation: ['resolve'] } },
         routing: { send: { type: 'body', property: 'postcode' } },
       },
+      {
+        displayName: 'Include Full Profile',
+        name: 'resolveIncludeProfile',
+        type: 'boolean',
+        default: true,
+        description: 'Whether to return the full UK company profile alongside the matched company number in one call',
+        displayOptions: { show: { resource: ['company'], operation: ['resolve'] } },
+        routing: { send: { type: 'body', property: 'include_profile' } },
+      },
 
       // ── Search & Officer Search parameters ────────────────────────────
       {
@@ -485,7 +501,7 @@ export class CompanyStack implements INodeType {
         default: '',
         placeholder: 'Tesco',
         description: 'Name, keyword, or partial registration number',
-        displayOptions: { show: { operation: ['search', 'searchOfficers'] } },
+        displayOptions: { show: { operation: ['autocomplete', 'search', 'searchOfficers'] } },
         routing: { send: { type: 'query', property: 'q' } },
       },
       {
@@ -497,7 +513,7 @@ export class CompanyStack implements INodeType {
         description: 'Max number of results to return',
         displayOptions: {
           show: {
-            operation: ['search', 'searchOfficers', 'getRecentIncorporations', 'findProspects'],
+            operation: ['autocomplete', 'search', 'searchOfficers', 'getRecentIncorporations', 'findProspects'],
           },
         },
         routing: { send: { type: 'query', property: 'limit' } },

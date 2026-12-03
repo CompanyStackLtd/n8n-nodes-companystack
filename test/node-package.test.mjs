@@ -39,7 +39,7 @@ test('CompanyStackApi credential exports icon, Bearer auth, and live test endpoi
   assert.equal(cred.test.request.url, '/company/00445790');
 });
 
-test('CompanyStack node exports 7 resources, 24 declarative operations, and usableAsTool', () => {
+test('CompanyStack node exports 7 resources, 25 declarative operations, and usableAsTool', () => {
   const { CompanyStack } = require(path.join(root, 'dist/nodes/CompanyStack/CompanyStack.node.js'));
   const node = new CompanyStack();
   const d = node.description;
@@ -49,7 +49,7 @@ test('CompanyStack node exports 7 resources, 24 declarative operations, and usab
   const opProps = d.properties.filter((p) => p.name === 'operation');
   const totalOps = opProps.reduce((sum, p) => sum + p.options.length, 0);
   assert.equal(opProps.length, 7);
-  assert.equal(totalOps, 24);
+  assert.equal(totalOps, 25);
   for (const p of opProps) {
     for (const opt of p.options) {
       assert.ok(opt.routing?.request?.url, `missing routing URL on ${opt.value}`);
