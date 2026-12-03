@@ -67,6 +67,7 @@ declare module 'n8n-workflow' {
   export interface ICredentialType {
     name: string;
     displayName: string;
+    icon?: string | { light: string; dark: string };
     documentationUrl?: string;
     properties: INodeProperties[];
     authenticate?: IAuthenticateGeneric;

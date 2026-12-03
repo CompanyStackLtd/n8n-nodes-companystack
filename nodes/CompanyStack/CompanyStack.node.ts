@@ -1,10 +1,17 @@
-import type { INodeType, INodeTypeDescription } from 'n8n-workflow';
+import {
+  NodeConnectionTypes,
+  type INodeType,
+  type INodeTypeDescription,
+} from 'n8n-workflow';
 
 export class CompanyStack implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'CompanyStack',
     name: 'companyStack',
-    icon: 'file:companystack.svg',
+    icon: {
+      light: 'file:companystack.svg',
+      dark: 'file:companystack.dark.svg',
+    },
     group: ['transform'],
     version: 1,
     subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
@@ -13,8 +20,8 @@ export class CompanyStack implements INodeType {
     defaults: {
       name: 'CompanyStack',
     },
-    inputs: ['main'],
-    outputs: ['main'],
+    inputs: [NodeConnectionTypes.Main],
+    outputs: [NodeConnectionTypes.Main],
     usableAsTool: true,
     credentials: [
       {
@@ -27,7 +34,7 @@ export class CompanyStack implements INodeType {
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        'X-CompanyStack-Client': 'n8n-nodes-companystack/1.1.0',
+        'X-CompanyStack-Client': 'n8n-nodes-companystack/1.1.2',
       },
     },
     properties: [
@@ -40,15 +47,15 @@ export class CompanyStack implements INodeType {
           { name: 'Company', value: 'company' },
           { name: 'Enrichment', value: 'enrichment' },
           { name: 'Intelligence', value: 'intelligence' },
-          { name: 'Officers & People', value: 'officers' },
-          { name: 'Prospects & Compliance', value: 'prospects' },
-          { name: 'Lists & Monitoring', value: 'lists' },
+          { name: 'List', value: 'lists' },
           { name: 'Live Register', value: 'liveRegister' },
+          { name: 'Officer', value: 'officers' },
+          { name: 'Prospect', value: 'prospects' },
         ],
         default: 'company',
       },
 
-      // ── Company operations (9) ────────────────────────────────────────
+      // ── Company operations (9, alphabetized) ──────────────────────────
       {
         displayName: 'Operation',
         name: 'operation',
@@ -57,44 +64,11 @@ export class CompanyStack implements INodeType {
         displayOptions: { show: { resource: ['company'] } },
         options: [
           {
-            name: 'Resolve',
-            value: 'resolve',
-            action: 'Resolve a UK company from name, domain, or postcode',
-            description: 'Match a company name, website domain, or postcode to its official UK company number',
-            routing: { request: { method: 'POST', url: '/company/resolve' } },
-          },
-          {
-            name: 'Get Profile',
-            value: 'getProfile',
-            action: 'Get a UK company profile',
-            description: 'Fetch full company profile, status, SIC codes, address, filing dates, and property count',
-            routing: {
-              request: {
-                method: 'GET',
-                url: '=/company/{{encodeURIComponent($parameter.companyNumber.trim())}}',
-              },
-            },
-          },
-          {
             name: 'Bulk Lookup',
             value: 'bulkLookup',
-            action: 'Look up multiple UK companies in one request',
+            action: 'Look up multiple companies in one request',
             description: 'Fetch up to 100 UK company profiles in a single API call',
             routing: { request: { method: 'POST', url: '/company/bulk' } },
-          },
-          {
-            name: 'Search',
-            value: 'search',
-            action: 'Search UK companies',
-            description: 'Search across 5M+ UK companies by name, number, or keyword',
-            routing: { request: { method: 'GET', url: '/company/search' } },
-          },
-          {
-            name: 'Get Recent Incorporations',
-            value: 'getRecentIncorporations',
-            action: 'Get recently incorporated UK companies',
-            description: 'Fetch newly incorporated UK companies for B2B outreach and onboarding',
-            routing: { request: { method: 'GET', url: '/company/recent' } },
           },
           {
             name: 'Get Group Structure',
@@ -109,9 +83,21 @@ export class CompanyStack implements INodeType {
             },
           },
           {
+            name: 'Get Identifiers',
+            value: 'getIdentifiers',
+            action: 'Get official entity identifiers',
+            description: 'Fetch GLEIF Legal Entity Identifier (LEI), ISINs, and regulatory identifiers',
+            routing: {
+              request: {
+                method: 'GET',
+                url: '=/company/{{encodeURIComponent($parameter.companyNumber.trim())}}/identifiers',
+              },
+            },
+          },
+          {
             name: 'Get Payment Risk',
             value: 'getPaymentRisk',
-            action: 'Get payment risk (Can They Pay?)',
+            action: 'Get payment risk signals',
             description: 'Check creditworthiness, late-filing patterns, charges, and payment risk signals',
             routing: {
               request: {
@@ -121,16 +107,23 @@ export class CompanyStack implements INodeType {
             },
           },
           {
-            name: 'Get Identifiers',
-            value: 'getIdentifiers',
-            action: 'Get LEI, ISIN, and official identifiers',
-            description: 'Fetch GLEIF Legal Entity Identifier (LEI), ISINs, and regulatory identifiers',
+            name: 'Get Profile',
+            value: 'getProfile',
+            action: 'Get a company profile',
+            description: 'Fetch full company profile, status, SIC codes, address, filing dates, and property count',
             routing: {
               request: {
                 method: 'GET',
-                url: '=/company/{{encodeURIComponent($parameter.companyNumber.trim())}}/identifiers',
+                url: '=/company/{{encodeURIComponent($parameter.companyNumber.trim())}}',
               },
             },
+          },
+          {
+            name: 'Get Recent Incorporations',
+            value: 'getRecentIncorporations',
+            action: 'Get recently incorporated companies',
+            description: 'Fetch newly incorporated UK companies for B2B outreach and onboarding',
+            routing: { request: { method: 'GET', url: '/company/recent' } },
           },
           {
             name: 'Get Website',
@@ -144,11 +137,25 @@ export class CompanyStack implements INodeType {
               },
             },
           },
+          {
+            name: 'Resolve',
+            value: 'resolve',
+            action: 'Resolve a company from name, domain, or postcode',
+            description: 'Match a company name, website domain, or postcode to its official UK company number',
+            routing: { request: { method: 'POST', url: '/company/resolve' } },
+          },
+          {
+            name: 'Search',
+            value: 'search',
+            action: 'Search companies',
+            description: 'Search across 5M+ UK companies by name, number, or keyword',
+            routing: { request: { method: 'GET', url: '/company/search' } },
+          },
         ],
         default: 'getProfile',
       },
 
-      // ── Enrichment operations (3) ─────────────────────────────────────
+      // ── Enrichment operations (3, alphabetized) ───────────────────────
       {
         displayName: 'Operation',
         name: 'operation',
@@ -196,7 +203,7 @@ export class CompanyStack implements INodeType {
         default: 'getEnrichment',
       },
 
-      // ── Intelligence operations (3) ───────────────────────────────────
+      // ── Intelligence operations (3, alphabetized) ─────────────────────
       {
         displayName: 'Operation',
         name: 'operation',
@@ -219,7 +226,7 @@ export class CompanyStack implements INodeType {
           {
             name: 'Run KYB Check',
             value: 'runKybCheck',
-            action: 'Run Know Your Business (KYB) compliance check',
+            action: 'Run business compliance check',
             description: 'Execute a full KYB check including status, officers, PSCs, sanctions, and risk flags',
             routing: { request: { method: 'POST', url: '/kyb/check' } },
           },
@@ -239,7 +246,7 @@ export class CompanyStack implements INodeType {
         default: 'getHealthScore',
       },
 
-      // ── Officers & People operations (2) ──────────────────────────────
+      // ── Officer operations (2, alphabetized) ──────────────────────────
       {
         displayName: 'Operation',
         name: 'operation',
@@ -248,14 +255,7 @@ export class CompanyStack implements INodeType {
         displayOptions: { show: { resource: ['officers'] } },
         options: [
           {
-            name: 'Search Officers',
-            value: 'searchOfficers',
-            action: 'Search UK company directors and officers',
-            description: 'Find directors, secretaries, and LLP members across all UK companies',
-            routing: { request: { method: 'GET', url: '/officers/search' } },
-          },
-          {
-            name: 'Get Company Officers',
+            name: 'Get Company Appointments',
             value: 'getCompanyOfficers',
             action: 'Get directors and officers of a company',
             description: 'Fetch active and resigned officers for a UK company',
@@ -266,11 +266,18 @@ export class CompanyStack implements INodeType {
               },
             },
           },
+          {
+            name: 'Search',
+            value: 'searchOfficers',
+            action: 'Search company directors and officers',
+            description: 'Find directors, secretaries, and LLP members across all UK companies',
+            routing: { request: { method: 'GET', url: '/officers/search' } },
+          },
         ],
         default: 'searchOfficers',
       },
 
-      // ── Prospects & Compliance operations (3) ─────────────────────────
+      // ── Prospect operations (3, alphabetized) ─────────────────────────
       {
         displayName: 'Operation',
         name: 'operation',
@@ -279,23 +286,23 @@ export class CompanyStack implements INodeType {
         displayOptions: { show: { resource: ['prospects'] } },
         options: [
           {
-            name: 'Find Prospects',
+            name: 'Find',
             value: 'findProspects',
-            action: 'Filter UK companies for B2B lead generation',
+            action: 'Filter companies for lead generation',
             description: 'Screen 5M+ UK companies by SIC code, postcode, status, and age',
             routing: { request: { method: 'GET', url: '/prospects' } },
           },
           {
             name: 'Get Filing Deadlines',
             value: 'getDeadlines',
-            action: 'Get upcoming Companies House filing deadlines',
+            action: 'Get upcoming filing deadlines',
             description: 'Return accounts and confirmation statement deadlines across your monitored companies',
             routing: { request: { method: 'GET', url: '/compliance/deadlines' } },
           },
           {
             name: 'Get Identity Verification',
             value: 'getIdentityVerification',
-            action: 'Get ECCTA director identity verification status',
+            action: 'Get director identity verification status',
             description: 'Check Companies House identity verification status for a company and its directors',
             routing: {
               request: {
@@ -308,7 +315,7 @@ export class CompanyStack implements INodeType {
         default: 'findProspects',
       },
 
-      // ── Lists & Monitoring operations (3) ─────────────────────────────
+      // ── List operations (3, alphabetized) ─────────────────────────────
       {
         displayName: 'Operation',
         name: 'operation',
@@ -317,16 +324,9 @@ export class CompanyStack implements INodeType {
         displayOptions: { show: { resource: ['lists'] } },
         options: [
           {
-            name: 'List Watchlists',
-            value: 'getLists',
-            action: 'List your CompanyStack watchlists and prospect lists',
-            description: 'Return all active monitored lists on your account',
-            routing: { request: { method: 'GET', url: '/lists' } },
-          },
-          {
-            name: 'Add Companies to List',
+            name: 'Add Companies',
             value: 'addListItems',
-            action: 'Add UK companies to a monitored list',
+            action: 'Add companies to a monitored list',
             description: 'Add one or more company numbers to a CompanyStack list for ongoing alerts',
             routing: {
               request: {
@@ -336,7 +336,7 @@ export class CompanyStack implements INodeType {
             },
           },
           {
-            name: 'Get List Alerts',
+            name: 'Get Alerts',
             value: 'getListAlerts',
             action: 'Get recent alerts for a monitored list',
             description: 'Fetch filing, director, charge, and status alerts for a list',
@@ -346,6 +346,13 @@ export class CompanyStack implements INodeType {
                 url: '=/lists/{{encodeURIComponent(String($parameter.listId).trim())}}/alerts',
               },
             },
+          },
+          {
+            name: 'Get Many',
+            value: 'getLists',
+            action: 'List monitored watchlists and prospect lists',
+            description: 'Return all active monitored lists on your account',
+            routing: { request: { method: 'GET', url: '/lists' } },
           },
         ],
         default: 'getLists',
@@ -362,7 +369,7 @@ export class CompanyStack implements INodeType {
           {
             name: 'Get Register Bundle',
             value: 'getRegisterBundle',
-            action: 'Get live Companies House register bundle',
+            action: 'Get live register bundle',
             description: 'Fetch live officers, PSCs, filings, charges, and insolvency records in one call',
             routing: {
               request: {
@@ -486,8 +493,8 @@ export class CompanyStack implements INodeType {
         name: 'limit',
         type: 'number',
         typeOptions: { minValue: 1, maxValue: 100 },
-        default: 20,
-        description: 'Maximum number of results to return',
+        default: 50,
+        description: 'Max number of results to return',
         displayOptions: {
           show: {
             operation: ['search', 'searchOfficers', 'getRecentIncorporations', 'findProspects'],
@@ -500,11 +507,11 @@ export class CompanyStack implements INodeType {
         name: 'status',
         type: 'options',
         options: [
-          { name: 'Any', value: '' },
           { name: 'Active', value: 'active' },
+          { name: 'Administration', value: 'administration' },
+          { name: 'Any', value: '' },
           { name: 'Dissolved', value: 'dissolved' },
           { name: 'Liquidation', value: 'liquidation' },
-          { name: 'Administration', value: 'administration' },
         ],
         default: '',
         description: 'Optional company status filter',

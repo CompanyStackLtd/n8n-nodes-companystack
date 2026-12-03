@@ -28,6 +28,7 @@ execFileSync(tsc, ['-p', path.join(root, 'tsconfig.json')], { stdio: 'inherit', 
 const nodeDist = path.join(dist, 'nodes/CompanyStack');
 mkdirSync(nodeDist, { recursive: true });
 copyFileSync(path.join(root, 'nodes/CompanyStack/companystack.svg'), path.join(nodeDist, 'companystack.svg'));
+copyFileSync(path.join(root, 'nodes/CompanyStack/companystack.dark.svg'), path.join(nodeDist, 'companystack.dark.svg'));
 copyFileSync(path.join(root, 'nodes/CompanyStack/CompanyStack.node.json'), path.join(nodeDist, 'CompanyStack.node.json'));
 copyFileSync(path.join(root, 'nodes/CompanyStack/CompanyStackTrigger.node.json'), path.join(nodeDist, 'CompanyStackTrigger.node.json'));
 

@@ -8,6 +8,10 @@ import type {
 export class CompanyStackApi implements ICredentialType {
   name = 'companyStackApi';
   displayName = 'CompanyStack API';
+  icon = {
+    light: 'file:../nodes/CompanyStack/companystack.svg',
+    dark: 'file:../nodes/CompanyStack/companystack.dark.svg',
+  } as const;
   documentationUrl = 'https://companystack.co.uk/docs';
 
   properties: INodeProperties[] = [

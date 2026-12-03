@@ -1,10 +1,20 @@
-import type { IDataObject, INodeExecutionData, INodeType, INodeTypeDescription, IPollFunctions } from 'n8n-workflow';
+import {
+  NodeConnectionTypes,
+  type IDataObject,
+  type INodeExecutionData,
+  type INodeType,
+  type INodeTypeDescription,
+  type IPollFunctions,
+} from 'n8n-workflow';
 
 export class CompanyStackTrigger implements INodeType {
   description: INodeTypeDescription = {
     displayName: 'CompanyStack Trigger',
     name: 'companyStackTrigger',
-    icon: 'file:companystack.svg',
+    icon: {
+      light: 'file:companystack.svg',
+      dark: 'file:companystack.dark.svg',
+    },
     group: ['trigger'],
     version: 1,
     subtitle: '={{$parameter["event"]}}',
@@ -14,7 +24,7 @@ export class CompanyStackTrigger implements INodeType {
       name: 'CompanyStack Trigger',
     },
     inputs: [],
-    outputs: ['main'],
+    outputs: [NodeConnectionTypes.Main],
     credentials: [
       {
         name: 'companyStackApi',
@@ -77,12 +87,12 @@ export class CompanyStackTrigger implements INodeType {
         displayOptions: { show: { event: ['changes'] } },
       },
       {
-        displayName: 'Max Events Per Poll',
+        displayName: 'Limit',
         name: 'limit',
         type: 'number',
         typeOptions: { minValue: 1, maxValue: 500 },
-        default: 100,
-        description: 'Maximum number of change events to fetch on each poll',
+        default: 50,
+        description: 'Max number of results to return',
       },
     ],
   };
@@ -92,7 +102,7 @@ export class CompanyStackTrigger implements INodeType {
     const baseUrl = String(creds.baseUrl || 'https://api.companystack.co.uk').replace(/\/+$/, '');
     const staticData = this.getWorkflowStaticData('node');
     const event = String(this.getNodeParameter('event', 'watchlist'));
-    const limit = Number(this.getNodeParameter('limit', 100)) || 100;
+    const limit = Number(this.getNodeParameter('limit', 50)) || 50;
     const types = String(this.getNodeParameter('types', '')).trim();
     const companies = event === 'changes' ? String(this.getNodeParameter('companies', '')).trim() : '';
     const sic = event === 'changes' ? String(this.getNodeParameter('sic', '')).trim() : '';
@@ -100,11 +110,9 @@ export class CompanyStackTrigger implements INodeType {
 
     const headers = {
       Accept: 'application/json',
-      'X-CompanyStack-Client': 'n8n-nodes-companystack/1.1.0',
+      'X-CompanyStack-Client': 'n8n-nodes-companystack/1.1.2',
     };
 
-    // First automated poll seeds the cursor at current head so we only emit new events going forward;
-    // manual test runs fetch recent events from the last 24 hours so users immediately see sample output.
     const isManual = this.getMode() === 'manual';
     if (!staticData.cursor && !isManual) {
       const head = (await this.helpers.httpRequestWithAuthentication('companyStackApi', {
