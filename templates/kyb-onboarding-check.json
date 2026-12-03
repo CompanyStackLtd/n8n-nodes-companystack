@@ -1,0 +1,42 @@
+{
+  "name": "CompanyStack: Automated UK KYB Onboarding",
+  "nodes": [
+    {
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "parameters": {}
+    },
+    {
+      "name": "Run KYB Check",
+      "type": "n8n-nodes-companystack.companyStack",
+      "typeVersion": 1,
+      "position": [500, 220],
+      "parameters": {
+        "resource": "intelligence",
+        "operation": "runKybCheck",
+        "kybCompanyNumber": "={{$json.company_number}}"
+      }
+    },
+    {
+      "name": "Screen Sanctions",
+      "type": "n8n-nodes-companystack.companyStack",
+      "typeVersion": 1,
+      "position": [500, 380],
+      "parameters": {
+        "resource": "intelligence",
+        "operation": "screenSanctions",
+        "companyNumber": "={{$json.company_number}}"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[
+        { "node": "Run KYB Check", "type": "main", "index": 0 },
+        { "node": "Screen Sanctions", "type": "main", "index": 0 }
+      ]]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "CompanyStack: Real-Time UK Company Change Monitor",
+  "nodes": [
+    {
+      "name": "Watchlist Changes",
+      "type": "n8n-nodes-companystack.companyStackTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "parameters": {
+        "event": "watchlist",
+        "limit": 100
+      }
+    },
+    {
+      "name": "Get Company Profile",
+      "type": "n8n-nodes-companystack.companyStack",
+      "typeVersion": 1,
+      "position": [520, 300],
+      "parameters": {
+        "resource": "company",
+        "operation": "getProfile",
+        "companyNumber": "={{$json.company_number}}"
+      }
+    }
+  ],
+  "connections": {
+    "Watchlist Changes": { "main": [[{ "node": "Get Company Profile", "type": "main", "index": 0 }]] }
+  }
+}

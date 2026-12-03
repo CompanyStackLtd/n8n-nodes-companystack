@@ -1,0 +1,28 @@
+{
+  "node": "n8n-nodes-companystack.companyStackTrigger",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": [
+    "Data & Storage",
+    "Sales",
+    "Finance & Accounting"
+  ],
+  "resources": {
+    "credentialDocumentation": [
+      {
+        "url": "https://companystack.co.uk/docs"
+      }
+    ],
+    "primaryDocumentation": [
+      {
+        "url": "https://companystack.co.uk/developers"
+      }
+    ]
+  },
+  "alias": [
+    "UK Company Alerts",
+    "Companies House Monitor",
+    "Watchlist Trigger",
+    "New Incorporations"
+  ]
+}

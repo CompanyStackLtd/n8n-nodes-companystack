@@ -1,0 +1,56 @@
+{
+  "name": "CompanyStack: CRM New Deal UK Enrichment",
+  "nodes": [
+    {
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300],
+      "parameters": {}
+    },
+    {
+      "name": "Resolve UK Company",
+      "type": "n8n-nodes-companystack.companyStack",
+      "typeVersion": 1,
+      "position": [480, 300],
+      "parameters": {
+        "resource": "company",
+        "operation": "resolve",
+        "resolveName": "={{$json.company_name}}",
+        "resolveDomain": "={{$json.website_domain}}",
+        "resolvePostcode": "={{$json.postcode}}"
+      }
+    },
+    {
+      "name": "Get Health Score",
+      "type": "n8n-nodes-companystack.companyStack",
+      "typeVersion": 1,
+      "position": [740, 220],
+      "parameters": {
+        "resource": "intelligence",
+        "operation": "getHealthScore",
+        "companyNumber": "={{$json.company_number}}"
+      }
+    },
+    {
+      "name": "Get Payment Risk",
+      "type": "n8n-nodes-companystack.companyStack",
+      "typeVersion": 1,
+      "position": [740, 380],
+      "parameters": {
+        "resource": "company",
+        "operation": "getPaymentRisk",
+        "companyNumber": "={{$json.company_number}}"
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [[{ "node": "Resolve UK Company", "type": "main", "index": 0 }]] },
+    "Resolve UK Company": {
+      "main": [[
+        { "node": "Get Health Score", "type": "main", "index": 0 },
+        { "node": "Get Payment Risk", "type": "main", "index": 0 }
+      ]]
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "name": "n8n-nodes-companystack",
+  "version": "1.1.1",
+  "description": "Official n8n community nodes & trigger for CompanyStack: UK company intelligence, Companies House profiles, parsed iXBRL/PDF accounts, health scores, ownership trees, HM Land Registry properties, prospects, KYB, sanctions screening, and real-time UK company change triggers.",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "companystack",
+    "companies-house",
+    "uk-companies",
+    "kyb",
+    "enrichment",
+    "due-diligence",
+    "sanctions",
+    "financial-data",
+    "lead-generation",
+    "prospecting"
+  ],
+  "license": "MIT",
+  "homepage": "https://companystack.co.uk/developers?utm_source=n8n",
+  "bugs": {
+    "url": "https://companystack.co.uk/contact"
+  },
+  "author": {
+    "name": "CompanyStack",
+    "email": "support@companystack.co.uk",
+    "url": "https://companystack.co.uk"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CompanyStackLtd/n8n-nodes-companystack.git"
+  },
+  "main": "dist/nodes/CompanyStack/CompanyStack.node.js",
+  "files": [
+    "dist",
+    "templates",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test test/node-package.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/CompanyStackApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/CompanyStack/CompanyStack.node.js",
+      "dist/nodes/CompanyStack/CompanyStackTrigger.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

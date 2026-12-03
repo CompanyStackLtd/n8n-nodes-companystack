@@ -1,0 +1,30 @@
+{
+  "node": "n8n-nodes-companystack.companyStack",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": [
+    "Data & Storage",
+    "Sales",
+    "Finance & Accounting"
+  ],
+  "resources": {
+    "credentialDocumentation": [
+      {
+        "url": "https://companystack.co.uk/docs"
+      }
+    ],
+    "primaryDocumentation": [
+      {
+        "url": "https://companystack.co.uk/developers"
+      }
+    ]
+  },
+  "alias": [
+    "UK Companies",
+    "Companies House",
+    "KYB",
+    "Enrichment",
+    "Sanctions",
+    "Due Diligence"
+  ]
+}
