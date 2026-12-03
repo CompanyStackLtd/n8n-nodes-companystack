@@ -34,7 +34,7 @@ export class CompanyStack implements INodeType {
       headers: {
         Accept: 'application/json',
         'Content-Type': 'application/json',
-        'X-CompanyStack-Client': 'n8n-nodes-companystack/1.1.2',
+        'X-CompanyStack-Client': 'n8n-nodes-companystack/1.1.3',
       },
     },
     properties: [
@@ -140,7 +140,7 @@ export class CompanyStack implements INodeType {
           {
             name: 'Resolve',
             value: 'resolve',
-            action: 'Resolve a company from name, domain, or postcode',
+            action: 'Resolve a company',
             description: 'Match a company name, website domain, or postcode to its official UK company number',
             routing: { request: { method: 'POST', url: '/company/resolve' } },
           },
@@ -178,7 +178,7 @@ export class CompanyStack implements INodeType {
           {
             name: 'Get Parsed Accounts',
             value: 'getAccounts',
-            action: 'Get parsed multi-year financial accounts',
+            action: 'Get parsed financial accounts',
             description: 'Fetch parsed turnover, profit, net assets, cash, and ratios from iXBRL/PDF filings',
             routing: {
               request: {
